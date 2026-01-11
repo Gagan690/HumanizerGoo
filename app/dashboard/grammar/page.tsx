@@ -1,8 +1,54 @@
 'use client';
 
+import { useState, useRef } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
+import { checkGrammar, APIError } from '../../lib/api';
 
 export default function GrammarPage() {
+  const [inputText, setInputText] = useState('');
+  const [outputText, setOutputText] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const handlePaste = async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      setInputText(text);
+      setError(null);
+      if (textareaRef.current) {
+        textareaRef.current.focus();
+      }
+    } catch (err) {
+      setError('Failed to read clipboard. Please use Ctrl+V to paste.');
+    }
+  };
+
+  const handleCheckGrammar = async () => {
+    if (!inputText.trim()) {
+      setError('Please enter some text to check');
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setOutputText('');
+
+    try {
+      const result = await checkGrammar(inputText);
+      setOutputText(result);
+    } catch (err) {
+      if (err instanceof APIError) {
+        setError(`Error: ${err.message}`);
+      } else {
+        setError('An unexpected error occurred. Please try again.');
+      }
+      console.error('Grammar check error:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="flex flex-col items-center pt-16 px-8 pb-8 min-h-full">
@@ -18,40 +64,82 @@ export default function GrammarPage() {
         <div className="w-full max-w-7xl flex gap-6 justify-center">
           {/* Left Box - Input */}
           <div 
-            className="bg-gray-100 rounded-lg border border-gray-300 flex flex-col"
+            className="bg-gray-100 rounded-lg border border-gray-300 flex flex-col relative"
             style={{ 
               width: '45%', 
               height: '300px',
               boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
             }}
           >
-            {/* Reserved space for future control buttons (10% of height) */}
+            {/* Top bar with Standard and Paste buttons */}
             <div 
-              className="border-b border-gray-300 bg-gray-200 rounded-t-lg"
+              className="border-b border-gray-300 bg-gray-200 rounded-t-lg flex items-center justify-between"
               style={{ 
-                height: '10%',
-                minHeight: '30px',
-                padding: '8px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end'
+                height: '40px',
+                padding: '0 12px'
               }}
             >
-              {/* Placeholder for future control buttons */}
+              {/* Standard button - active by default */}
+              <button
+                className="bg-blue-600 text-white px-4 py-1.5 rounded text-sm font-medium cursor-default"
+                style={{ fontFamily: "'Manrope', sans-serif" }}
+                disabled
+              >
+                Standard
+              </button>
+              
+              {/* Paste button */}
+              <button
+                onClick={handlePaste}
+                className="bg-white hover:bg-gray-50 text-blue-600 border border-blue-600 px-4 py-1.5 rounded text-sm font-medium transition-colors"
+                style={{ fontFamily: "'Manrope', sans-serif" }}
+                title="Paste from clipboard (Ctrl+V)"
+              >
+                Paste
+              </button>
             </div>
             
             {/* Main input area */}
             <div 
-              className="flex-1 p-4 overflow-auto"
+              className="flex-1 relative"
               style={{ 
-                height: '90%'
+                height: 'calc(100% - 40px)'
               }}
             >
               <textarea
-                className="w-full h-full bg-transparent border-none outline-none resize-none text-black placeholder-gray-400"
-                placeholder="Enter your text here..."
-                style={{ fontFamily: "'Noto Sans', sans-serif" }}
+                ref={textareaRef}
+                value={inputText}
+                onChange={(e) => {
+                  setInputText(e.target.value);
+                  setError(null);
+                }}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'v') {
+                    e.preventDefault();
+                    handlePaste();
+                  }
+                }}
+                className="w-full h-full bg-transparent border-none outline-none resize-none text-black p-4"
+                style={{ 
+                  fontFamily: "'Noto Sans', sans-serif",
+                  scrollbarWidth: 'thin'
+                }}
+                disabled={loading}
               />
+              
+              {/* Execute button at bottom right */}
+              <div 
+                className="absolute bottom-3 right-3"
+              >
+                <button
+                  onClick={handleCheckGrammar}
+                  disabled={loading || !inputText.trim()}
+                  className="bg-red-600 hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white px-5 py-2 rounded text-sm font-medium transition-colors shadow-md"
+                  style={{ fontFamily: "'Manrope', sans-serif" }}
+                >
+                  {loading ? 'Checking...' : 'Check Grammar'}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -67,13 +155,27 @@ export default function GrammarPage() {
             {/* Output content area */}
             <div 
               className="w-full h-full p-4 overflow-auto"
+              style={{
+                scrollbarWidth: 'thin'
+              }}
             >
-              <div
-                className="w-full h-full text-black text-sm leading-relaxed"
-                style={{ fontFamily: "'Noto Sans', sans-serif" }}
-              >
-                {/* Output text will appear here */}
-              </div>
+              {error && (
+                <div className="text-red-600 text-sm mb-2" style={{ fontFamily: "'Noto Sans', sans-serif" }}>
+                  {error}
+                </div>
+              )}
+              {loading ? (
+                <div className="text-gray-500 text-sm" style={{ fontFamily: "'Noto Sans', sans-serif" }}>
+                  Checking grammar...
+                </div>
+              ) : (
+                <div
+                  className="w-full h-full text-black text-sm leading-relaxed whitespace-pre-wrap"
+                  style={{ fontFamily: "'Noto Sans', sans-serif" }}
+                >
+                  {outputText}
+                </div>
+              )}
             </div>
           </div>
         </div>
