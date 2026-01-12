@@ -14,7 +14,7 @@ class Settings:
     GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     
     # Server Configuration
-    BACKEND_PORT: int = int(os.getenv("BACKEND_PORT", "8000"))
+    BACKEND_PORT: int = int(os.getenv("BACKEND_PORT", "8080"))
     CORS_ORIGINS: list = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
     

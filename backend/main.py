@@ -2,6 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from backend.config import settings
 from backend.routers import humanizer, grammar, paraphrase, ai_detector
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 # Create FastAPI app
 app = FastAPI(
@@ -51,5 +53,6 @@ if __name__ == "__main__":
         "backend.main:app",
         host="0.0.0.0",
         port=settings.BACKEND_PORT,
-        reload=settings.ENVIRONMENT == "development"
+        # reload=settings.ENVIRONMENT == "development"
+        reload=False
     )

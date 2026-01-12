@@ -36,13 +36,13 @@ export default function HumanizerGoo() {
           <h1 className="text-5xl font-bold text-white mb-8 drop-shadow-lg">HumanizerGoo</h1>
           
           <div className="flex gap-6">
-            <SignInButton mode="modal" afterSignInUrl="/dashboard">
+            <SignInButton mode="modal" fallbackRedirectUrl="/dashboard">
               <button className="px-8 py-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-lg">
                 Login
               </button>
             </SignInButton>
             
-            <SignUpButton mode="modal" afterSignUpUrl="/dashboard">
+            <SignUpButton mode="modal" fallbackRedirectUrl="/dashboard">
               <button className="px-8 py-4 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-200 text-lg">
                 Signup
               </button>

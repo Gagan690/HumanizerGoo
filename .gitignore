@@ -84,3 +84,13 @@ logs/
 *.tmp
 *.temp
 .cache/
+# Cursor AI editor
+.cursor/
+
+# Local environment files (should never be committed)
+.env
+.env.local
+.env.*.local
+
+# IDE workspace settings
+.cursor/

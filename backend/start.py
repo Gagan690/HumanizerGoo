@@ -20,5 +20,6 @@ if __name__ == "__main__":
         "backend.main:app",
         host="0.0.0.0",
         port=settings.BACKEND_PORT,
-        reload=settings.ENVIRONMENT == "development"
+        # reload=settings.ENVIRONMENT == "development"
+        reload=False
     )
